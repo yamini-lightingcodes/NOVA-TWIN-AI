@@ -1,0 +1,2568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA TWIN - Voice Edition</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(circle, #087eaa, #032d50, #010c20);
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+h1 {
+  letter-spacing: 6px;
+  color: #b5f7ff;
+  margin: 20px 0 0;
+}
+#robot {
+  width: 100%;
+  height: 48vh;
+}
+button {
+  background: #087d9d;
+  color: white;
+  border: 1px solid #4beaff;
+  border-radius: 25px;
+  padding: 12px 18px;
+  margin: 5px;
+  cursor: pointer;
+  font-size: 15px;
+}
+button:hover {
+  background: #00b5cf;
+}
+#chat {
+  width: 90%;
+  max-width: 550px;
+  margin: 15px auto;
+  padding: 12px;
+  background: #001b32;
+  border: 1px solid #29cbe8;
+  border-radius: 15px;
+}
+input {
+  width: 65%;
+  padding: 12px;
+  border-radius: 20px;
+  border: none;
+}
+#reply {
+  min-height: 30px;
+  color: #aaf5ff;
+  line-height: 1.5;
+}
+#status {
+  color: #91eaff;
+  font-size: 13px;
+}
+</style>
+<style>
+#robot {
+  background-image: url("nova-garden.jpeg") !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  border-radius: 22px;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+
+<header class="nova-header">
+  <h1>NOVA TWIN</h1>
+  <p>Ocean Voice Edition</p>
+
+</header>
+
+<main class="nova-layout">
+
+  <section class="nova-panel">
+    <h2>🤖 NOVA Avatar</h2>
+
+    <div id="robot"></div>
+
+    <div class="nova-controls">
+  <button onclick="spin()">🔄 Spin 360°</button>
+  <button onclick="blink()">✨ Blink</button>
+  <button onclick="wave()">👋 Wave</button>
+  <button onclick="surprise()">🎁 Surprise</button>
+</div>
+  </section>
+<section id="novaVisionPanel" style="
+  padding:15px;
+  border-radius:18px;
+  margin-top:0px;
+  margin-bottom:0px;
+  align-self:stretch;
+  height:auto;
+  box-sizing:border-box;
+">
+
+  <h3>📷 NOVA Vision</h3>
+
+  <div style="
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) 150px;
+  align-items:center;
+  gap:18px;
+  margin-top:45px;
+  margin-bottom:25px;
+">
+
+    <div style="
+      position:relative;
+      height:340px;
+      background:#071723;
+      border:1px solid #36c9ef;
+      border-radius:15px;
+      overflow:hidden;
+    ">
+
+      <video id="novaCamera"
+        autoplay playsinline muted
+        style="
+          display:none;
+          position:absolute;
+          inset:0;
+          width:100% !important;
+          height:100% !important;
+          max-width:none !important;
+          object-fit:cover;
+          border-radius:15px;
+        ">
+      </video>
+
+    </div>
+
+    <div class="vision-controls" style="
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:stretch;
+      gap:20px;
+    ">
+
+      <button onclick="startCamera()">
+        📷 Start Camera
+      </button>
+
+      <button onclick="seeImage()">
+        👁️ What do you see?
+      </button>
+
+      <button onclick="stopCamera()">
+        🛑 Stop Camera
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+<div id="novaMemoryPanel" style="text-align:center; margin:15px;">
+
+<h2 style="color:#b8edff; text-align:center; margin-bottom:20px;">
+  NOVA Memory
+</h2>
+
+<details id="novaMemoryMenu"
+  style="background:#082d45; border:1px solid #36c9ef;
+  border-radius:15px; padding:15px; margin-bottom:25px;">
+
+  <summary style="cursor:pointer; color:#a8efff;
+    font-size:18px; font-weight:bold;">
+    📂 View All Memories
+  </summary>
+
+  <hr style="border:1px solid #28718c; margin:15px 0;">
+
+  <p id="memoryStatus" style="color:#66e5ff;">
+    Checking memory...
+  </p>
+
+  <button onclick="viewNovaMemories()">
+    View Memories
+  </button>
+
+  <p id="savedFacts"
+    style="color:#66e5ff; white-space:pre-line;">
+  </p>
+
+  <button onclick="clearNovaMemory()">
+    🗑️ Clear Memory
+  </button>
+
+  <button onclick="exportNovaMemory()">
+    📥 Export Memory
+  </button>
+
+  <button onclick="document.getElementById('memoryBackupFile').click()">
+    📤 Import Memory
+  </button>
+
+  <input type="file"
+    id="memoryBackupFile"
+    accept=".json"
+    style="display:none;"
+    onchange="importNovaMemory(this)">
+
+</details>
+
+<details id="novaHistoryMenu"
+  style="background:#17243e; border:1px solid #8d91ef;
+  border-radius:15px; padding:15px; margin-top:25px;">
+
+  <summary style="cursor:pointer; color:#d2caff;
+    font-size:18px; font-weight:bold;">
+    📜 Conversation History
+  </summary>
+
+  <hr style="border:1px solid #595c99; margin:15px 0;">
+
+  <div id="novaHistory">
+    <div id="novaMessages"></div>
+  </div>
+
+  <button id="clearHistory">
+    🗑️ Clear Chat History
+  </button>
+
+  <button id="downloadChat" onclick="downloadNovaChat()">
+    📥 Download Chat
+  </button>
+
+</details>
+
+
+</div>
+  <section class="nova-panel">
+    <h2>🤖✨ AI Assistant</h2>
+
+    <div id="chat">
+      <p id="status">● Online</p>
+      <p id="reply">Hello! I am NOVA TWIN.</p>
+
+      <input id="message" placeholder="Ask NOVA...">
+
+      <div class="nova-controls">
+
+  <button onclick="send()">💬 Send</button>
+
+  <button onclick="listen()">🎤 Talk</button>
+
+  <button id="wakeModeBtn"
+    onclick="toggleWakeMode()">
+    🌙 Wake Mode OFF
+  </button>
+
+</div>
+    </div>
+
+  </section>
+<section class="nova-panel" style="
+  height:565px !important;
+  min-height:565px !important;
+  align-self:stretch;
+  box-sizing:border-box;
+">
+  <h2>🌤️ NOVA Weather</h2>
+
+  <div id="novaWeather">
+    🌍 Loading weather...
+  </div>
+
+  <div style="
+    margin-top:20px;
+    padding:18px;
+    border:1px solid #8d91ef;
+    border-radius:16px;
+    background:rgba(23,36,62,0.65);
+    text-align:center;
+  ">
+
+    <div id="novaClock" style="
+      font-size:32px;
+      font-weight:bold;
+      color:#a8efff;
+    ">
+      🕒 Loading time...
+    </div>
+
+    <div id="novaDate" style="
+      font-size:17px;
+      color:#d2caff;
+      margin-top:8px;
+    ">
+      📅 Loading date...
+    </div>
+
+  </div>
+</section>
+
+</main>
+<style>
+.nova-header {
+  text-align: center;
+  padding: 20px;
+}
+
+.nova-layout {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 22px;
+  width: 96%;
+  max-width: 1500px;
+  margin: 20px auto;
+  align-items: stretch;
+}
+
+.nova-panel {
+  background: rgba(15, 23, 55, 0.85);
+  border: 1px solid #8674df;
+  border-radius: 25px;
+  padding: 20px;
+  min-width: 0;
+  box-shadow: 0 0 25px #6655ff33;
+}
+
+.nova-panel h2 {
+  color: #9eeaff;
+  font-size: 20px;
+  margin: 0 0 15px;
+}
+
+.nova-panel #robot {
+  width: 100% !important;
+  height: 50vh !important;
+  margin: 0 !important;
+}
+
+.nova-panel #chat {
+  width: auto !important;
+  margin: 0 !important;
+  padding: 15px;
+}
+
+.nova-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+@media (max-width: 850px) {
+  .nova-layout {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+<style>
+/* PREMIUM NOVA TWIN V2 */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 15% 0%,
+      #59318c 0%, transparent 40%),
+    radial-gradient(ellipse at 90% 20%,
+      #075b85 0%, transparent 40%),
+    linear-gradient(160deg,
+      #090b24, #101638, #030b19);
+  background-attachment: fixed;
+  color: #eef4ff;
+  font-family: "Segoe UI", Arial, sans-serif;
+  min-height: 100vh;
+}
+
+.nova-header {
+  padding: 28px 15px 12px;
+}
+
+.nova-header h1 {
+  font-size: clamp(32px, 4vw, 60px);
+  letter-spacing: 10px;
+  color: #e4faff;
+  text-shadow:
+    0 0 12px #54cfff,
+    0 0 30px #8865ff;
+  margin: 0;
+}
+
+.nova-header p {
+  color: #c8c4ff;
+  letter-spacing: 3px;
+  font-size: 15px;
+}
+
+.nova-layout {
+  gap: 22px;
+  align-items: start;
+}
+
+.nova-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(34, 38, 83, 0.95),
+    rgba(7, 16, 40, 0.96)
+  );
+  border: 1px solid #8278d8;
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow:
+    0 8px 30px #0005,
+    0 0 18px #8265ff33,
+    inset 0 1px 0 #ffffff20;
+}
+
+.nova-panel h2,
+#novaVisionPanel h3 {
+  color: #c5f4ff;
+  letter-spacing: 1px;
+  text-shadow: 0 0 10px #6fbcff88;
+}
+
+.nova-panel #robot {
+  position: relative;
+  height: 54vh !important;
+  min-height: 340px;
+  max-height: 600px;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid #8b83ee;
+
+  background:
+    radial-gradient(circle at 78% 19%,
+      #e6edff 0 3%,
+      #a6b4ff 3.5%,
+      #8574d766 7%,
+      transparent 13%),
+    radial-gradient(ellipse at 50% 85%,
+      #185f85 0%, transparent 45%),
+    radial-gradient(ellipse at 25% 25%,
+      #49317e 0%, transparent 45%),
+    linear-gradient(160deg,
+      #10102f, #071a39, #050b20);
+
+  box-shadow:
+    inset 0 0 35px #8d6cff44,
+    0 0 15px #628cff44;
+}
+
+#robot canvas {
+  display: block;
+}
+
+button {
+  background: linear-gradient(
+    120deg, #7850c9, #2867b8, #0989ad
+  );
+  color: white;
+  border: 1px solid #b4b5ff;
+  border-radius: 14px;
+  padding: 11px 17px;
+  margin: 4px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 3px 12px #7765ff33;
+  transition: transform 0.2s,
+              box-shadow 0.2s;
+}
+
+button:hover {
+  background: linear-gradient(
+    120deg, #9867ee, #328bd5, #19aac6
+  );
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px #8b86ff88;
+}
+
+.nova-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.nova-controls button {
+  background: linear-gradient(
+    135deg, #6741b8, #285eae, #087f9e
+  );
+  color: #ffffff;
+  border: 1px solid #a69aff;
+  border-radius: 16px;
+  padding: 12px 20px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+
+  box-shadow:
+    0 0 10px #8265ff55,
+    inset 0 1px 0 #ffffff33;
+
+  transition: transform 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+.nova-controls button:hover {
+  transform: translateY(-4px) scale(1.05);
+
+  box-shadow:
+    0 0 18px #9875ff88,
+    0 0 25px #39caff55;
+}
+
+.nova-controls button:active {
+  transform: scale(0.95);
+}
+
+.nova-panel #chat {
+  background: #0a142d;
+  border: 1px solid #6265a8;
+  border-radius: 18px;
+  padding: 18px;
+}
+
+#message {
+  width: 100%;
+  background: #101d3b;
+  color: white;
+  border: 1px solid #7e83d5;
+  border-radius: 12px;
+  padding: 13px;
+  outline: none;
+}
+
+#message:focus {
+  border-color: #63ddff;
+  box-shadow: 0 0 10px #63ddff55;
+}
+
+#reply {
+  color: #e3edff;
+  line-height: 1.6;
+}
+
+#status {
+  color: #69f5cb;
+  font-weight: 600;
+}
+
+#novaVisionPanel {
+  background: linear-gradient(
+    135deg, #1b2149, #0a1830
+  );
+  border: 1px solid #7775c5;
+  border-radius: 20px;
+  padding: 18px;
+  margin-top: 18px;
+}
+
+#novaCamera {
+  border: 1px solid #8e8bff;
+  box-shadow: 0 0 16px #648dff55;
+}
+
+@media (max-width: 850px) {
+  .nova-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .nova-panel {
+    padding: 14px;
+  }
+
+  .nova-header h1 {
+    letter-spacing: 5px;
+  }
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+const container = document.getElementById("robot");
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(
+  40,
+  container.clientWidth / container.clientHeight,
+  0.1, 100
+);
+camera.position.set(0, 1.1, 8);
+camera.lookAt(0, 1, 0);
+
+const renderer = new THREE.WebGLRenderer({
+  alpha: true,
+  antialias: true
+});
+
+renderer.setSize(
+  container.clientWidth,
+  container.clientHeight
+);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+container.appendChild(renderer.domElement);
+// NOVA GARDEN BACKGROUND
+const gardenLoader = new THREE.TextureLoader();
+
+gardenLoader.load(
+  "./nova-garden.jpeg",
+  function(texture) {
+    texture.encoding = THREE.sRGBEncoding;
+    scene.background = texture;
+  }
+);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+
+const light = new THREE.DirectionalLight(0xffffff, 0.8);
+light.position.set(3, 5, 5);
+scene.add(light);
+
+const blueLight = new THREE.PointLight(0x7799ff, 0.35, 12);
+blueLight.position.set(-3, 2, 3);
+scene.add(blueLight);
+
+const robot = new THREE.Group();
+scene.add(robot);
+
+const shell = new THREE.MeshStandardMaterial({
+  color: 0xc4eaff,
+  metalness: 0.5,
+  roughness: 0.25
+});
+
+const navy = new THREE.MeshStandardMaterial({
+  color: 0x031c3c,
+  metalness: 0.4,
+  roughness: 0.2
+});
+
+const glow = new THREE.MeshStandardMaterial({
+  color: 0x37edff,
+  emissive: 0x006677,
+  emissiveIntensity: 0.08
+});
+
+const green = new THREE.MeshStandardMaterial({
+  color: 0x40e887,
+  roughness: 0.35
+});
+
+function oval(parent, material, x, y, z, a, b, c) {
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 32, 24),
+    material
+  );
+  mesh.position.set(x, y, z);
+  mesh.scale.set(a, b, c);
+  parent.add(mesh);
+  return mesh;
+}
+
+// Rounded NOVA design: soft shell, layered faceplate, and compact limbs.
+function roundedBox(parent, material, x, y, z, w, h, d, radius) {
+  const group = new THREE.Group();
+  group.position.set(x, y, z);
+  parent.add(group);
+  // A rounded core with soft sphere corners gives the silhouette a friendly toy-like finish.
+  const core = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  group.add(core);
+  const corner = Math.min(radius, w / 2, h / 2, d / 2);
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+    const bead = new THREE.Mesh(new THREE.SphereGeometry(corner, 16, 12), material);
+    bead.position.set(sx * (w / 2 - corner), sy * (h / 2 - corner), sz * (d / 2 - corner));
+    group.add(bead);
+  }
+  return group;
+}
+
+// NOVA sprout companion: rounded shell and luminous face.
+const pearl = new THREE.MeshStandardMaterial({color:0xb9cbea, roughness:0.65, metalness:0.05});
+const faceMat = new THREE.MeshStandardMaterial({color:0x9caed9, roughness:0.65});
+const purple = new THREE.MeshStandardMaterial({color:0x9a66df, roughness:0.25, metalness:0.25});
+const ink = new THREE.MeshStandardMaterial({color:0x170e39, roughness:0.16, metalness:0.2});
+const iris = new THREE.MeshStandardMaterial({color:0x663b9a, roughness:0.24});
+const pink = new THREE.MeshStandardMaterial({color:0xff86c7, roughness:0.5});
+const white = new THREE.MeshBasicMaterial({color:0xffffff});
+// A rounded rectangle extruded in depth, with softly bevelled edges.
+function panel(parent, mat, x,y,z,w,h,d,r) {
+  const sh = new THREE.Shape(); const l=-w/2, t=h/2, q=w/2, bot=-h/2;
+  sh.moveTo(l+r,bot); sh.lineTo(q-r,bot); sh.quadraticCurveTo(q,bot,q,bot+r);
+  sh.lineTo(q,t-r); sh.quadraticCurveTo(q,t,q-r,t); sh.lineTo(l+r,t);
+  sh.quadraticCurveTo(l,t,l,t-r); sh.lineTo(l,bot+r); sh.quadraticCurveTo(l,bot,l+r,bot);
+  const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:0.045,bevelSize:0.045,bevelSegments:4,steps:1,curveSegments:24}),mat);
+  mesh.position.set(x,y,z); parent.add(mesh); return mesh;
+}
+const headStart = robot.children.length;
+// Large soft head, ear caps and inset face.
+oval(robot, pearl,0,2.02,0,1.04,0.72,0.63);
+for(const x of [-1.02,1.02]) {
+  oval(robot,purple,x,2.02,0,0.20,0.40,0.32);
+  oval(robot,pink,x*1.08,2.02,0.06,0.10,0.30,0.24);
+}
+panel(robot,glow,0,1.99,0.47,1.70,0.94,0.10,0.28);
+panel(robot,faceMat,0,1.99,0.59,1.56,0.80,0.07,0.24);
+function eye(x) {
+  const g=new THREE.Group(); g.position.set(x,2.04,0.73); robot.add(g);
+  oval(g,ink,0,0,0,0.205,0.235,0.09);
+  oval(g,iris,0,-0.09,0.075,0.15,0.09,0.025);
+  oval(g,white,0.065,0.11,0.09,0.061,0.06,0.02);
+  oval(g,white,-0.075,0.035,0.095,0.025,0.025,0.012);
+  return g;
+}
+const leftEye=eye(-0.39), rightEye=eye(0.39);
+for(const x of [-0.62,0.62]) oval(robot,pink,x,1.76,0.72,0.13,0.065,0.025);
+const mouth = new THREE.Group();
+mouth.position.set(0, 1.78, 0.74);
+robot.add(mouth);
+
+// Happy mouth
+const smileCurve = new THREE.QuadraticBezierCurve3(
+  new THREE.Vector3(-0.095, 0.025, 0.025),
+  new THREE.Vector3(0, -0.065, 0.025),
+  new THREE.Vector3(0.095, 0.025, 0.025)
+);
+
+const smile = new THREE.Mesh(
+  new THREE.TubeGeometry(smileCurve, 32, 0.012, 12, false),
+  ink
+);
+
+mouth.add(smile);
+
+// Sad mouth
+const sadCurve = new THREE.QuadraticBezierCurve3(
+  new THREE.Vector3(-0.095, -0.025, 0.025),
+  new THREE.Vector3(0, 0.065, 0.025),
+  new THREE.Vector3(0.095, -0.025, 0.025)
+);
+
+const sadMouth = new THREE.Mesh(
+  new THREE.TubeGeometry(sadCurve, 32, 0.012, 12, false),
+  ink
+);
+
+mouth.add(sadMouth);
+sadMouth.visible = false;
+// Surprised oval mouth
+const surpriseMouth = new THREE.Mesh(
+  new THREE.SphereGeometry(1, 32, 24),
+  ink
+);
+
+surpriseMouth.scale.set(0.045, 0.065, 0.015);
+
+surpriseMouth.position.set(0, 0, 0.025);
+
+mouth.add(surpriseMouth);
+
+surpriseMouth.visible = false;
+// Two green leaves on top.
+oval(robot,green,0,2.75,0,0.045,0.15,0.045);
+const leaf1=oval(robot,green,-0.18,2.89,0,0.25,0.095,0.10); leaf1.rotation.z=-0.5;
+const leaf2=oval(robot,green,0.18,2.89,0,0.25,0.095,0.10); leaf2.rotation.z=0.5;
+
+const headParts = robot.children.slice(headStart);
+
+const head = new THREE.Group();
+
+head.position.set(0, 1.45, 0);
+
+robot.add(head);
+
+for (const part of headParts) {
+  head.attach(part);
+}
+// Compact rounded body and glowing chest.
+
+oval(robot,pearl,0,0.93,0,0.57,0.58,0.42);
+oval(robot,navy,0,1.45,0,0.31,0.14,0.25);
+oval(robot,glow,0,1.10,0.40,0.17,0.07,0.045);
+for(const x of [-0.15,0.15]) oval(robot,pink,x,0.80,0.40,0.055,0.065,0.035);
+const armL=new THREE.Group(), armR=new THREE.Group();
+armL.position.set(-0.58,1.22,0); armR.position.set(0.58,1.22,0);
+robot.add(armL,armR);
+for(const arm of [armL,armR]) {
+  oval(arm,purple,0,0,0,0.19,0.20,0.19);
+  oval(arm,pearl,0,-0.27,0,0.19,0.27,0.19);
+  oval(arm,purple,0,-0.46,0,0.14,0.06,0.14);
+  oval(arm,pearl,0,-0.56,0.02,0.17,0.16,0.17);
+}
+for(const x of [-0.28,0.28]) {
+  oval(robot,purple,x,0.39,0,0.19,0.16,0.19);
+  oval(robot,pearl,x,0.15,0,0.20,0.24,0.21);
+  oval(robot,pearl,x,-0.06,0.10,0.24,0.15,0.32);
+  oval(robot,purple,x,-0.10,0.29,0.19,0.09,0.16);
+}
+camera.position.y = 1.2;
+camera.lookAt(0, 1.1, 0);
+
+let spinning = false;
+let spinStart = 0;
+let waving = false;
+let waveStart = 0;
+let speaking = false;
+let novaEmotion = "happy";
+let blinkUntil = 0;
+
+function spin() {
+  spinning = true;
+  spinStart = performance.now();
+}
+
+function blink() {
+  blinkUntil = performance.now() + 180;
+}
+
+function wave() {
+  waving = true;
+  waveStart = performance.now();
+}
+
+setInterval(blink, 4000);
+
+// NOVA MOUSE EYE TRACKING
+let mouseX = 0;
+let mouseY = 0;
+
+const leftEyeHome = leftEye.position.clone();
+const rightEyeHome = rightEye.position.clone();
+
+window.addEventListener("mousemove", (event) => {
+  const rect = container.getBoundingClientRect();
+
+  mouseX = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+  mouseY = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+  mouseX = Math.max(-1, Math.min(1, mouseX));
+  mouseY = Math.max(-1, Math.min(1, mouseY));
+});
+
+document.addEventListener("mouseleave", () => {
+  mouseX = 0;
+  mouseY = 0;
+});
+// NOVA IDLE ANIMATION
+let lastActivity = performance.now();
+
+window.addEventListener("mousemove", () => {
+  lastActivity = performance.now();
+});
+
+window.addEventListener("keydown", () => {
+  lastActivity = performance.now();
+});
+
+window.addEventListener("click", () => {
+  lastActivity = performance.now();
+});
+function animate(t) {
+  requestAnimationFrame(animate);
+
+  robot.position.y = Math.sin(t * 0.002) * 0.035;
+
+  // Keep the body upright
+  robot.rotation.z = 0;
+
+  const thinking = novaEmotion === "thinking";
+
+  // NOVA NATURAL IDLE MOVEMENT
+  const idle =
+    t - lastActivity > 5000 &&
+    !speaking &&
+    !thinking &&
+    !waving &&
+    !spinning &&
+    novaEmotion === "happy";
+
+  let headTilt = thinking ? 0.20 : 0;
+  let headTurn = 0;
+
+  if (idle) {
+    headTilt = Math.sin(t * 0.0015) * 0.12;
+    headTurn = Math.sin(t * 0.001) * 0.18;
+  }
+
+  head.rotation.z +=
+    (headTilt - head.rotation.z) * 0.06;
+
+  head.rotation.y +=
+    (headTurn - head.rotation.y) * 0.05;
+
+  // Raise one hand towards the chin
+  const armTilt = thinking ? 2.6 : 0;
+  const armForward = thinking ? 0.7 : 0;
+  const armDepth = thinking ? 0.35 : 0;
+
+  armL.rotation.z +=
+    (armTilt - armL.rotation.z) * 0.06;
+
+  armL.rotation.x +=
+    (armForward - armL.rotation.x) * 0.06;
+
+  armL.position.z +=
+    (armDepth - armL.position.z) * 0.06;
+
+  // Spin animation
+  if (spinning) {
+    const p = Math.min((t - spinStart) / 1400, 1);
+
+    robot.rotation.y = p * Math.PI * 2;
+
+    if (p === 1) {
+      spinning = false;
+      robot.rotation.y = 0;
+    }
+  }
+
+  // Eye blinking
+ const eyeHeight = t < blinkUntil ? 0.08 : 1;
+
+leftEye.scale.y = eyeHeight;
+rightEye.scale.y = eyeHeight;
+
+if (novaEmotion === "thinking") {
+  leftEye.rotation.z = 0.12;
+  rightEye.rotation.z = -0.12;
+} else {
+  leftEye.rotation.z = 0;
+  rightEye.rotation.z = 0;
+}
+// Smooth eye tracking
+const eyeMoveX = mouseX * 0.045;
+const eyeMoveY = mouseY * 0.025;
+
+leftEye.position.x +=
+  (leftEyeHome.x + eyeMoveX - leftEye.position.x) * 0.08;
+
+rightEye.position.x +=
+  (rightEyeHome.x + eyeMoveX - rightEye.position.x) * 0.08;
+
+leftEye.position.y +=
+  (leftEyeHome.y + eyeMoveY - leftEye.position.y) * 0.08;
+
+rightEye.position.y +=
+  (rightEyeHome.y + eyeMoveY - rightEye.position.y) * 0.08;
+// Emotional facial expressions
+const sad = novaEmotion === "sad";
+const happy = novaEmotion === "happy";
+const surprised = novaEmotion === "surprised";
+
+// Eye size
+const eyeSize = surprised ? 1.25 : happy ? 1.1 : 1;
+
+leftEye.scale.x = eyeSize;
+rightEye.scale.x = eyeSize;
+
+// Sad expression
+if (sad) {
+  leftEye.rotation.z = -0.20;
+  rightEye.rotation.z = 0.20;
+
+  head.rotation.z +=
+    (0.10 - head.rotation.z) * 0.05;
+}
+
+// Happy expression
+if (happy) {
+  leftEye.rotation.z = 0.08;
+  rightEye.rotation.z = -0.08;
+}
+
+// Mouth expression
+smile.visible =
+  novaEmotion !== "sad" &&
+  novaEmotion !== "surprised";
+
+sadMouth.visible = novaEmotion === "sad";
+
+surpriseMouth.visible = novaEmotion === "surprised";
+
+mouth.scale.x = 1;
+
+mouth.scale.y = speaking
+  ? 1 + Math.abs(Math.sin(t * 0.018)) * 0.8
+  : 1;
+
+  // Waving animation
+  if (waving) {
+    armR.rotation.z =
+      2.2 + Math.sin(t * 0.012) * 0.4;
+
+    if (t - waveStart > 2200) {
+      waving = false;
+      armR.rotation.z = 0;
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+
+requestAnimationFrame(animate);
+
+function speak(text) {
+  document.getElementById("reply").textContent = text;
+
+  const msg = text.toLowerCase();
+
+  // Automatic emotion detection
+  if (/wow|amazing|surprise|unbelievable/.test(msg)) {
+    novaEmotion = "surprised";
+  } else if (/sorry|sad|unfortunately/.test(msg)) {
+    novaEmotion = "sad";
+  } else {
+    novaEmotion = "happy";
+  }
+
+  if (!("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "en-IN";
+  voice.rate = 0.95;
+
+  voice.onstart = () => {
+    speaking = true;
+  };
+
+  voice.onend = () => {
+    speaking = false;
+  };
+
+  voice.onerror = () => {
+    speaking = false;
+  };
+
+  speechSynthesis.speak(voice);
+}
+function respond(message) {
+  const msg = message.toLowerCase().trim();
+
+  if (msg.includes("hello") || msg === "hi") {
+    wave();
+    speak("Hello! I am NOVA TWIN. How can I help you?");
+  } else if (msg.includes("your name")) {
+    speak("My name is NOVA TWIN, your virtual assistant.");
+  } else if (msg.includes("spin")) {
+    spin();
+    speak("Starting a full rotation.");
+  } else if (msg.includes("wave")) {
+    wave();
+    speak("Here is a wave for you.");
+  } else if (msg.includes("time")) {
+    speak("The current time is " +
+      new Date().toLocaleTimeString());
+  } else if (msg.includes("how are you")) {
+    speak("All systems are working perfectly.");
+  } else if (msg.includes("amazing") || msg.includes("fun fact")) {
+  speak("Here is an amazing fact. An octopus has three hearts.");
+} else if (msg.includes("i am sad") || msg.includes("i'm sad")) {
+  speak("I'm sorry you're feeling sad. Would you like to talk about it?");
+} else {
+  speak("I am still learning. Try saying hello, spin, wave, or what is your name.");
+}
+}
+
+function send() {
+  const input = document.getElementById("message");
+  if (!input.value.trim()) return;
+  respond(input.value);
+  input.value = "";
+}
+
+document.getElementById("message")
+  .addEventListener("keydown", function(e) {
+    if (e.key === "Enter") send();
+  });
+
+let novaListening = false;
+
+let wakeMode = false;
+let wakeRecognition = null;
+let waitingForCommand = false;
+
+function listen() {
+  if (novaListening || speaking) return;
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  const status = document.getElementById("status");
+  const message = document.getElementById("message");
+
+  if (!SpeechRecognition) return;
+
+  const recognition = new SpeechRecognition();
+  wakeRecognition = recognition;
+
+  recognition.lang = "en-IN";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onstart = () => {
+    novaListening = true;
+
+    if (wakeMode && !waitingForCommand) {
+      status.textContent = "🎤 Waiting for Hey Nova...";
+    } else {
+      status.textContent = "🎤 Nova is listening...";
+    }
+  };
+
+recognition.onresult = (event) => {
+  const last = event.results[event.results.length - 1];
+
+  if (!last.isFinal) return;
+
+  let text = last[0].transcript.trim();
+
+  if (!text) return;
+
+  const normalized = text
+    .toLowerCase()
+    .replace(/[.,!?]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (wakeMode && !waitingForCommand) {
+    const match = normalized.match(
+      /\b(hey|hi|hello)\s+nova\b/i
+    );
+
+    if (!match) return;
+
+    waitingForCommand = true;
+
+    const command = normalized
+      .slice(match.index + match[0].length)
+      .trim();
+
+    if (!command) {
+      status.textContent = "🎤 Nova is listening...";
+      message.placeholder = "Ask your question...";
+      return;
+    }
+
+    text = command;
+  }
+
+  text = text.replace(/\baudino\b/gi, "Arduino");
+
+  message.value = text;
+  waitingForCommand = false;
+
+  recognition.stop();
+
+  const visionCommand = text.toLowerCase()
+    .replace(/[.,!?]/g, "")
+    .trim();
+
+  // OPEN CAMERA
+  if (
+    visionCommand.includes("camera") &&
+    (
+      visionCommand.includes("open") ||
+      visionCommand.includes("start") ||
+      visionCommand.includes("on")
+    )
+  ) {
+    startCamera();
+    speak("Opening camera.");
+    return;
+  }
+
+  // STOP CAMERA
+  if (
+    visionCommand.includes("stop camera") ||
+    visionCommand.includes("stop the camera") ||
+    visionCommand.includes("close camera") ||
+    visionCommand.includes("close the camera") ||
+    visionCommand.includes("turn off camera") ||
+    visionCommand.includes("turn off the camera") ||
+    visionCommand.includes("camera off") ||
+    visionCommand.includes("disable camera")
+  ) {
+    stopCamera();
+
+    document.getElementById("reply").textContent =
+      "Camera stopped.";
+
+    speak("Camera stopped.");
+    return;
+  }
+
+  // CAMERA VISION
+  if (
+    visionCommand.includes("what do you see") ||
+    visionCommand.includes("what can you see")
+  ) {
+    seeImage();
+    return;
+  }
+
+  respond(text);
+};
+
+  recognition.onerror = (event) => {
+    novaListening = false;
+
+    if (event.error === "not-allowed") {
+      wakeMode = false;
+      status.textContent = "Microphone permission denied";
+      document.getElementById("wakeModeBtn").textContent =
+        "⚪ Wake Mode OFF";
+    }
+  };
+
+  recognition.onend = () => {
+    novaListening = false;
+    message.placeholder = "Ask NOVA...";
+
+    if (wakeMode) {
+      restartWakeListening();
+    } else {
+      status.textContent = "● Online";
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    novaListening = false;
+    status.textContent = "Microphone unavailable";
+  }
+}
+
+function restartWakeListening() {
+  setTimeout(() => {
+    if (!wakeMode) return;
+
+    if (speaking || novaListening) {
+      restartWakeListening();
+      return;
+    }
+
+    listen();
+  }, 700);
+}
+
+function toggleWakeMode() {
+  wakeMode = !wakeMode;
+
+  const button = document.getElementById("wakeModeBtn");
+  const status = document.getElementById("status");
+
+  waitingForCommand = false;
+
+  if (wakeMode) {
+    button.textContent = "🟢 Wake Mode ON";
+    listen();
+  } else {
+    button.textContent = "⚪ Wake Mode OFF";
+
+    if (wakeRecognition) {
+      wakeRecognition.abort();
+    }
+
+    status.textContent = "● Online";
+  }
+}
+window.addEventListener("resize", () => {
+  camera.aspect =
+    container.clientWidth / container.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(
+    container.clientWidth,
+    container.clientHeight
+  );
+});
+</script>
+<script>
+const chatHistory = [
+  {
+    role: "system",
+    content: "You are NOVA TWIN, a helpful AI assistant."
+  }
+];
+
+respond = async function(message) {
+  const reply = document.getElementById("reply");
+  const status = document.getElementById("status");
+
+  reply.textContent = "NOVA is thinking...";
+  status.textContent = "● Thinking";
+  novaEmotion = "thinking";
+
+  const facts = JSON.parse(
+    localStorage.getItem("nova_twin_facts") || "[]"
+  );
+
+  const msg = message.toLowerCase();
+
+  // Check saved personal preferences
+  let memoryAnswer = "";
+
+if (/favorite colou?r/.test(msg)) {
+  const fact = facts.find(f =>
+    /favorite colou?r is/i.test(f)
+  );
+
+  if (fact) {
+    const corrected = fact.replace(
+      /my favorite colou?r is/i,
+      "your favorite color is"
+    );
+
+    memoryAnswer = "I remember! " + corrected;
+  }
+}
+
+else if (/favorite chocolate/.test(msg)) {
+  const fact = facts.find(f =>
+    /favorite chocolate is/i.test(f)
+  );
+
+  if (fact) {
+    const corrected = fact.replace(
+      /my favorite chocolate is/i,
+      "your favorite chocolate is"
+    );
+
+    memoryAnswer = "I remember! " + corrected;
+  }
+}
+
+  else if (/favorite chocolate/.test(msg)) {
+    const fact = facts.find(f =>
+      /favorite chocolate is/i.test(f)
+    );
+
+    if (fact) memoryAnswer = "I remember! " + fact;
+  }
+
+  // Answer directly from saved memory
+  if (memoryAnswer) {
+    reply.textContent = memoryAnswer;
+    status.textContent = "● Memory Retrieved";
+    novaEmotion = "happy";
+    speak(memoryAnswer);
+    return;
+  }
+
+  // Normal AI response
+ chatHistory.push({
+  role: "user",
+  content: message,
+  time: new Date().toISOString()
+});
+
+  try {
+    const response = await fetch(
+      "http://localhost:11434/api/chat",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "qwen2.5:1.5b",
+          messages: chatHistory,
+          stream: false
+        })
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Connection failed");
+    }
+
+    const data = await response.json();
+    const answer = data.message.content;
+
+   chatHistory.push({
+  role: "assistant",
+  content: answer,
+  time: new Date().toISOString()
+});
+
+    status.textContent = "● AI Online";
+
+    if (/\b(sad|crying|unhappy|lonely|depressed|upset)\b/.test(msg)) {
+      novaEmotion = "sad";
+    }
+    else if (/\b(surprised|shocked|wow|unexpected)\b/.test(msg)) {
+      novaEmotion = "surprised";
+    }
+    else {
+      novaEmotion = "happy";
+    }
+
+    speak(answer);
+
+  } catch (error) {
+    console.error("NOVA ERROR:", error);
+    status.textContent = "● Error";
+    reply.textContent = "Error: " + error.message;
+  }
+};
+</script>
+<script>
+const memoryKey = "nova_twin_memory";
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem(memoryKey) || "[]"
+  );
+
+  if (Array.isArray(saved)) {
+    chatHistory.push(...saved);
+  }
+} catch (error) {
+  console.log("Memory could not be loaded.");
+}
+const factsKey = "nova_twin_facts";
+
+function saveNovaFact(message) {
+  const match = message.match(
+    /^remember that\s+(.+)$/i
+  );
+
+  if (!match) return;
+
+  const fact = match[1].trim();
+  if (!fact) return;
+
+  const facts = JSON.parse(
+    localStorage.getItem(factsKey) || "[]"
+  );
+
+  function getTopic(text) {
+    const clean = text.toLowerCase()
+      .trim()
+      .replace(/[.!?]+$/, "")
+      .replace(/^my\s+/, "")
+      .replace(/\bfavourite\b/g, "favorite")
+      .replace(/\bfav\b/g, "favorite")
+      .replace(/\bcolour\b/g, "color");
+
+    if (/^i like .+ color$/.test(clean)) {
+      return "favorite color";
+    }
+
+    const topic = clean.match(
+      /^(.+?)\s+is\s+/
+    );
+
+    return topic ? topic[1] : clean;
+  }
+
+  const topic = getTopic(fact);
+
+  const updatedFacts = facts.filter(
+    savedFact => getTopic(savedFact) !== topic
+  );
+
+  updatedFacts.push(fact);
+
+  localStorage.setItem(
+    factsKey,
+    JSON.stringify(updatedFacts)
+  );
+}
+const respondWithAI = respond;
+
+const originalFetch = window.fetch.bind(window);
+
+window.fetch = async function(url, options) {
+  if (
+    typeof url === "string" &&
+    url.includes("/api/chat") &&
+    options?.body
+  ) {
+    const body = JSON.parse(options.body);
+
+    const facts = JSON.parse(
+      localStorage.getItem(factsKey) || "[]"
+    );
+
+    if (facts.length > 0) {
+      body.messages = [
+        {
+          role: "system",
+          content: "Remember these user-provided facts: " +
+            facts.join("; ")
+        },
+        ...body.messages
+      ];
+    }
+
+    options = {
+      ...options,
+      body: JSON.stringify(body)
+    };
+  }
+
+  return originalFetch(url, options);
+};
+function surprise() {
+  novaEmotion = "surprised";
+  speak("Oh! Wow! That is surprising!");
+
+  setTimeout(() => {
+    novaEmotion = "happy";
+  }, 3000);
+}
+
+respond = async function(message) {
+
+  const match = message.match(
+    /^remember that\s+(.+)$/i
+  );
+
+  if (match) {
+    saveNovaFact(message);
+
+    const confirmation =
+      "I'll remember that: " + match[1];
+
+    document.getElementById("reply")
+      .textContent = confirmation;
+
+    speak(confirmation);
+    return;
+  }
+
+  const facts = JSON.parse(
+    localStorage.getItem(factsKey) || "[]"
+  );
+
+  let enhancedMessage = message;
+
+  if (facts.length > 0) {
+    enhancedMessage =
+      "User's saved personal facts: " +
+      facts.join("; ") +
+      "\nUser question: " + message;
+  }
+
+  await respondWithAI(message);
+
+  try {
+    const recent = chatHistory
+      .filter(item => item.role !== "system")
+      .slice(-30);
+
+    localStorage.setItem(
+      memoryKey,
+      JSON.stringify(recent)
+    );
+  } catch (error) {
+    console.log("Memory could not be saved.");
+  }
+};
+</script>
+
+
+<script>
+function updateMemoryStatus() {
+  const saved = JSON.parse(
+    localStorage.getItem("nova_twin_memory") || "[]"
+  );
+
+  document.getElementById("memoryStatus").textContent =
+    "🧠 Saved messages: " + saved.length;
+}
+
+updateMemoryStatus();
+function viewNovaMemories() {
+  const facts = JSON.parse(
+    localStorage.getItem("nova_twin_facts") || "[]"
+  );
+
+  const memoryMap = new Map();
+
+  function getTopic(fact) {
+    const clean = fact.toLowerCase()
+      .trim()
+      .replace(/[.!?]+$/, "")
+      .replace(/^my\s+/, "");
+
+    if (/^i like .+ colou?r$/.test(clean)) {
+      return "favorite color";
+    }
+
+    const match = clean.match(
+      /^(.+?)\s+is\s+/
+    );
+
+    if (match) {
+      return match[1].replace(/colour/g, "color");
+    }
+
+    return clean;
+  }
+
+  facts.forEach((fact) => {
+    const topic = getTopic(fact);
+    memoryMap.set(topic, fact);
+  });
+
+  const uniqueFacts = Array.from(
+    memoryMap.values()
+  );
+
+  localStorage.setItem(
+    "nova_twin_facts",
+    JSON.stringify(uniqueFacts)
+  );
+
+  const container = document.getElementById(
+    "savedFacts"
+  );
+
+  container.textContent = "";
+
+  if (uniqueFacts.length === 0) {
+    container.textContent = "No saved facts yet.";
+    return;
+  }
+
+  uniqueFacts.forEach((fact, i) => {
+    const line = document.createElement("span");
+
+    line.textContent = `${i + 1}. ${fact} `;
+
+    const deleteBtn = document.createElement("button");
+
+    deleteBtn.textContent = "🗑️ Delete";
+
+    deleteBtn.style.background = "#dc3545";
+    deleteBtn.style.color = "white";
+    deleteBtn.style.border = "none";
+    deleteBtn.style.borderRadius = "6px";
+    deleteBtn.style.padding = "5px 10px";
+    deleteBtn.style.cursor = "pointer";
+
+    deleteBtn.onclick = () => {
+  if (confirm("Delete this memory?")) {
+    uniqueFacts.splice(i, 1);
+
+    localStorage.setItem(
+      "nova_twin_facts",
+      JSON.stringify(uniqueFacts)
+    );
+
+    viewNovaMemories();
+  }
+};
+
+const editBtn = document.createElement("button");
+editBtn.textContent = "✏️ Edit";
+
+editBtn.onclick = () => {
+  const edited = prompt("Edit this memory:", fact);
+
+  if (edited === null || !edited.trim()) return;
+
+  uniqueFacts[i] = edited.trim();
+
+  localStorage.setItem(
+    "nova_twin_facts",
+    JSON.stringify(uniqueFacts)
+  );
+
+  viewNovaMemories();
+};
+
+line.appendChild(editBtn);
+line.appendChild(deleteBtn);
+container.appendChild(line);
+container.appendChild(document.createElement("br"));
+  });
+}
+function clearNovaMemory() {
+  const confirmed = confirm(
+    "Clear all saved personal facts? Your chat history will remain."
+  );
+
+  if (!confirmed) return;
+
+  localStorage.removeItem("nova_twin_facts");
+
+  location.reload();
+}
+</script>
+
+
+<style>
+#novaVisionPanel {
+  margin: 18px 0;
+  padding: 16px;
+  background: #171d3c;
+  border: 1px solid #9275ff;
+  border-radius: 20px;
+  text-align: center;
+}
+
+#novaVisionPanel h3 {
+  color: #9eeaff;
+  margin: 0 0 12px;
+}
+
+.vision-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+</style>
+
+<script>
+(function () {
+  // NOVA Vision layout
+// Keep the vision panel in its original dashboard position.
+})();
+</script>
+
+<script>
+let cameraStream = null;
+
+async function startCamera() {
+  const video = document.getElementById("novaCamera");
+
+  try {
+    cameraStream = await navigator.mediaDevices
+      .getUserMedia({ video: true, audio: false });
+
+    video.srcObject = cameraStream;
+    video.style.display = "inline-block";
+    await video.play();
+  } catch (error) {
+    document.getElementById("reply").textContent =
+      "Please allow camera permission.";
+  }
+}
+
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+
+  document.getElementById("novaCamera")
+    .style.display = "none";
+}
+</script>
+<script>
+async function seeImage() {
+  const video = document.getElementById("novaCamera");
+  const reply = document.getElementById("reply");
+  const status = document.getElementById("status");
+
+  if (!cameraStream || !video.videoWidth) {
+    reply.textContent = "Turn on the camera first.";
+    return;
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 640;
+  canvas.height = Math.round(
+    640 * video.videoHeight / video.videoWidth
+  );
+
+  canvas.getContext("2d")
+    .drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  const image = canvas.toDataURL("image/jpeg", 0.8)
+    .split(",")[1];
+
+  status.textContent = "● Vision Thinking";
+  reply.textContent = "NOVA is looking at the picture...";
+
+  try {
+    const response = await fetch(
+      "http://localhost:11434/api/generate",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "moondream",
+          prompt: "Look carefully at the person in this webcam image. Describe their visible accessories and the background. Do not guess objects. If you cannot identify something, say you are unsure.",
+          images: [image],
+          stream: false
+        })
+      }
+    );
+
+    if (!response.ok) throw new Error("Vision error");
+
+    const data = await response.json();
+
+    status.textContent = "● AI Online";
+    speak(data.response);
+
+  } catch (error) {
+    status.textContent = "● Vision Offline";
+    reply.textContent = "Cannot connect to the vision model.";
+  }
+}
+</script>
+<style>
+#novaHistory {
+  width: 90%;
+  max-width: 550px;
+  max-height: 300px;
+  overflow-y: auto;
+  margin: 20px auto;
+  padding: 15px;
+  background: #02172c;
+  border: 1px solid #35d9ff;
+  border-radius: 18px;
+  text-align: left;
+}
+
+.nova-user, .nova-ai {
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 15px;
+  color: white;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.nova-user {
+  background: #075c86;
+  margin-left: 35px;
+}
+
+.nova-ai {
+  background: #12344e;
+  margin-right: 35px;
+}
+
+#clearHistory {
+  background: #06476a;
+  border: 1px solid #4beaff;
+}
+</style>
+
+<script>
+const novaMessages =
+  document.getElementById("novaMessages");
+function addNovaMessage(role, content, time, live = false) {
+  const date = new Date(time || Date.now());
+  const dateKey = date.toDateString();
+
+  // Add a date divider for new messages
+  if (live && dateKey !== lastChatDate) {
+    const today = new Date();
+    const yesterday = new Date();
+
+    yesterday.setDate(today.getDate() - 1);
+
+    let dateLabel = date.toLocaleDateString("en-IN");
+
+    if (dateKey === today.toDateString()) {
+      dateLabel = "Today";
+    } else if (dateKey === yesterday.toDateString()) {
+      dateLabel = "Yesterday";
+    }
+
+    const divider = document.createElement("div");
+
+    divider.textContent = dateLabel;
+    divider.style.textAlign = "center";
+    divider.style.fontSize = "12px";
+    divider.style.color = "#9cb9d6";
+    divider.style.margin = "15px 0";
+    divider.style.fontWeight = "bold";
+
+    novaMessages.appendChild(divider);
+
+    lastChatDate = dateKey;
+  }
+
+  const bubble = document.createElement("div");
+
+  bubble.className =
+    role === "user" ? "nova-user" : "nova-ai";
+
+  const message = document.createElement("div");
+
+  message.textContent =
+    (role === "user" ? "You: " : "NOVA: ") + content;
+
+  const timestamp = document.createElement("div");
+
+  timestamp.textContent = time
+    ? date.toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit"
+      })
+    : "Earlier";
+
+  timestamp.style.fontSize = "10px";
+  timestamp.style.opacity = "0.6";
+  timestamp.style.marginTop = "5px";
+  timestamp.style.textAlign = "right";
+
+  bubble.appendChild(message);
+  bubble.appendChild(timestamp);
+
+  novaMessages.appendChild(bubble);
+
+  const panel = document.getElementById("novaHistory");
+  panel.scrollTop = panel.scrollHeight;
+}
+
+let lastChatDate = "";
+
+chatHistory.forEach(item => {
+  if (item.role === "user" || item.role === "assistant") {
+
+    if (!item.time) {
+      item.time = new Date().toISOString();
+      item.estimatedTime = true;
+    }
+
+    const date = new Date(item.time);
+    const dateKey = date.toDateString();
+
+    if (dateKey !== lastChatDate) {
+
+      const today = new Date();
+      const yesterday = new Date();
+      yesterday.setDate(today.getDate() - 1);
+
+      let dateLabel = date.toLocaleDateString("en-IN");
+
+      if (dateKey === today.toDateString()) {
+        dateLabel = "Today";
+      } else if (dateKey === yesterday.toDateString()) {
+        dateLabel = "Yesterday";
+      }
+
+      const divider = document.createElement("div");
+
+      divider.textContent = dateLabel;
+      divider.style.textAlign = "center";
+      divider.style.fontSize = "12px";
+      divider.style.color = "#9cb9d6";
+      divider.style.margin = "15px 0";
+      divider.style.fontWeight = "bold";
+
+      novaMessages.appendChild(divider);
+
+      lastChatDate = dateKey;
+    }
+
+    addNovaMessage(item.role, item.content, item.time);
+
+    if (item.estimatedTime) {
+      const bubble = novaMessages.lastElementChild;
+      bubble.lastElementChild.textContent += " (Estimated)";
+    }
+  }
+});
+
+localStorage.setItem(
+  "nova_twin_memory",
+  JSON.stringify(chatHistory.slice(-30))
+);
+
+const previousNovaRespond = respond;
+
+respond = async function(message) {
+  addNovaMessage(
+    "user",
+    message,
+    new Date().toISOString(),
+    true
+  );
+
+  await previousNovaRespond(message);
+
+  const reply = document.getElementById("reply");
+
+  addNovaMessage(
+    "assistant",
+    reply.textContent,
+    new Date().toISOString(),
+    true
+  );
+};
+
+document.getElementById("clearHistory")
+  .addEventListener("click", function() {
+
+    const confirmClear = confirm(
+      "Are you sure you want to clear chat history?"
+    );
+
+    if (!confirmClear) return;
+
+    for (let i = chatHistory.length - 1; i >= 0; i--) {
+      if (chatHistory[i].role !== "system") {
+        chatHistory.splice(i, 1);
+      }
+    }
+
+    localStorage.setItem(
+      "nova_twin_memory",
+      JSON.stringify(chatHistory)
+    );
+
+    novaMessages.replaceChildren();
+
+    lastChatDate = "";
+
+    alert("Chat history cleared successfully!");
+  });
+</script>
+<style>
+body {
+  background: radial-gradient(
+    ellipse at top,
+    #063c66 0%,
+    #03172e 45%,
+    #010817 100%
+  ) !important;
+  color: #e0faff;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+}
+
+h1 {
+  color: #7cecff !important;
+  letter-spacing: 8px !important;
+  text-shadow:
+    0 0 10px #00bfff,
+    0 0 25px #0077ff;
+  animation: novaGlow 3s infinite alternate;
+}
+
+@keyframes novaGlow {
+  from {
+    text-shadow: 0 0 8px #00bfff;
+  }
+  to {
+    text-shadow:
+      0 0 18px #00d9ff,
+      0 0 35px #0066ff;
+  }
+}
+
+#robot {
+  width: 90% !important;
+  max-width: 850px;
+  height: 48vh !important;
+  min-height: 280px;
+  margin: 20px auto;
+  border: 1px solid #19b8ed;
+  border-radius: 25px;
+  background: radial-gradient(
+    ellipse at center,
+    #075080,
+    #02162d 75%
+  );
+  box-shadow:
+    0 0 18px #0088cc66,
+    inset 0 0 25px #0088cc44;
+  overflow: hidden;
+}
+
+button {
+  background: linear-gradient(
+    135deg,
+    #064c79,
+    #008fae
+  ) !important;
+  border: 1px solid #54e5ff !important;
+  color: white !important;
+  border-radius: 22px !important;
+  padding: 12px 18px !important;
+  cursor: pointer;
+  transition: 0.25s;
+  box-shadow: 0 0 8px #00bfff44;
+}
+
+button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 18px #00d9ff;
+}
+
+#chat, #novaHistory {
+  background: #031a32 !important;
+  border: 1px solid #23cfff !important;
+  border-radius: 22px !important;
+  box-shadow: 0 0 18px #0088cc55;
+}
+
+#status {
+  color: #65ffcf !important;
+  font-weight: bold;
+}
+
+#reply {
+  color: #b5f4ff !important;
+}
+
+#message {
+  background: #071f38 !important;
+  color: white !important;
+  border: 1px solid #2bdcff !important;
+  border-radius: 20px !important;
+  padding: 12px !important;
+}
+
+#message::placeholder {
+  color: #91c5dc;
+}
+
+.nova-user {
+  background: #075b91 !important;
+}
+
+.nova-ai {
+  background: #10354f !important;
+  border-left: 3px solid #00d9ff;
+}
+
+#novaHistory h3 {
+  color: #64e7ff;
+}
+
+#novaCamera {
+  border: 2px solid #21d4ff;
+  box-shadow: 0 0 15px #00bfff;
+}
+</style>
+<style>
+#novaDashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  width: 96%;
+  max-width: 1500px;
+  margin: 20px auto;
+  align-items: start;
+}
+
+#novaDashboard #robot,
+#novaDashboard #chat,
+#novaDashboard #novaHistory {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 10px 0 !important;
+}
+
+#novaDashboard #robot {
+  height: 48vh !important;
+  min-height: 280px;
+}
+
+#novaDashboard #robot canvas {
+  display: block;
+  max-width: 100%;
+}
+
+#novaDashboard #message {
+  width: 90%;
+  max-width: 100%;
+}
+
+#novaDashboard #novaHistory {
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+#novaDashboard button {
+  margin: 4px;
+}
+
+@media (max-width: 850px) {
+  #novaDashboard {
+    grid-template-columns: 1fr;
+  }
+}
+/* NOVA PREMIUM THEME */
+
+body {
+  background: radial-gradient(
+    circle at 20% 10%,
+    #382064 0%,
+    #102d55 35%,
+    #050b1e 80%
+  ) !important;
+
+  color: #e5f4ff;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+h1 {
+  color: #b6eaff !important;
+  text-shadow:
+    0 0 12px #55caff,
+    0 0 25px #865cff !important;
+}
+
+#robot {
+  background: radial-gradient(
+    ellipse at center,
+    #173d68,
+    #171432 65%,
+    #080e24
+  ) !important;
+
+  border: 1px solid #9275ff !important;
+  border-radius: 28px !important;
+
+  box-shadow:
+    0 0 25px #7655ff44,
+    inset 0 0 35px #35caff22 !important;
+}
+
+#chat, #novaHistory {
+  background: rgba(20, 25, 55, 0.85) !important;
+
+  border: 1px solid #7765cc !important;
+
+  backdrop-filter: blur(16px);
+
+  box-shadow:
+    0 0 20px #7655ff33 !important;
+}
+
+button {
+  background: linear-gradient(
+    135deg,
+    #4934a5,
+    #176d9c
+  ) !important;
+
+  border: 1px solid #9a9dff !important;
+
+  color: white !important;
+
+  box-shadow: 0 0 10px #7265ff55 !important;
+}
+
+button:hover {
+  background: linear-gradient(
+    135deg,
+    #7254db,
+    #219ec4
+  ) !important;
+
+  box-shadow: 0 0 20px #8b7bff88 !important;
+
+  transform: translateY(-3px);
+}
+
+.nova-user {
+  background: #254d89 !important;
+}
+
+.nova-ai {
+  background: #30264f !important;
+  border-left: 3px solid #9b82ff !important;
+}
+
+#status {
+  color: #76ffe0 !important;
+}
+
+#message {
+  background: #171d3c !important;
+  border: 1px solid #8575e8 !important;
+}
+</style>
+
+<script>
+window.addEventListener("load", function () {
+  window.dispatchEvent(new Event("resize"));
+});
+</script>
+<script>
+(function () {
+
+  const panel = document.getElementById("novaMemoryPanel");
+  const chat = document.getElementById("chat");
+
+  if (!panel || !chat) return;
+
+  chat.parentElement.appendChild(panel);
+
+  panel.style.width = "auto";
+  panel.style.margin = "15px 0";
+  panel.style.padding = "15px";
+  panel.style.border = "1px solid #9275ff";
+  panel.style.borderRadius = "18px";
+  panel.style.background = "#171d3c";
+
+})();
+</script>
+<script>
+window.addEventListener("load", function () {
+
+  const chat = document.getElementById("chat");
+
+  const memoryButton = document.querySelector(
+    'button[onclick="viewNovaMemories()"]'
+  );
+
+  if (!chat || !memoryButton) return;
+
+  const panel = memoryButton.closest("div");
+
+  if (!panel) return;
+
+  chat.insertAdjacentElement("afterend", panel);
+
+  panel.style.width = "auto";
+  panel.style.margin = "15px 0";
+  panel.style.padding = "15px";
+  panel.style.background = "#171d3c";
+  panel.style.border = "1px solid #9275ff";
+  panel.style.borderRadius = "18px";
+
+});
+</script>
+<script>
+function downloadNovaChat() {
+  const messages = document.querySelectorAll(
+    "#novaMessages .nova-user, #novaMessages .nova-ai"
+  );
+
+  if (messages.length === 0) {
+    alert("No conversation to download yet!");
+    return;
+  }
+
+  let chat = "NOVA TWIN - Conversation History\n";
+  chat += "================================\n\n";
+
+  messages.forEach(message => {
+    chat += message.textContent + "\n\n";
+  });
+
+  const file = new Blob([chat], {
+    type: "text/plain"
+  });
+
+  const url = URL.createObjectURL(file);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "NOVA_Chat_History.txt";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+</script>
+<script>
+window.addEventListener("load", function () {
+  const downloadBtn = document.getElementById("downloadChat");
+  const clearBtn = document.getElementById("clearHistory");
+
+  if (downloadBtn && clearBtn) {
+    clearBtn.insertAdjacentElement("afterend", downloadBtn);
+  }
+});
+</script>
+<script>
+function exportNovaMemory() {
+  const facts = JSON.parse(
+    localStorage.getItem("nova_twin_facts") || "[]"
+  );
+
+  const blob = new Blob(
+    [JSON.stringify(facts, null, 2)],
+    { type: "application/json" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "nova_memory_backup.json";
+  link.click();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function importNovaMemory(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  try {
+    const facts = JSON.parse(await file.text());
+
+    if (!Array.isArray(facts) ||
+        !facts.every(f => typeof f === "string")) {
+      throw new Error("Invalid backup");
+    }
+
+    if (!confirm("Merge backup with saved memories?")) {
+      return;
+    }
+
+    const existing = JSON.parse(
+      localStorage.getItem("nova_twin_facts") || "[]"
+    );
+
+    const merged = [...new Set([...existing, ...facts])];
+
+    localStorage.setItem(
+      "nova_twin_facts",
+      JSON.stringify(merged)
+    );
+
+    alert("Memory restored successfully!");
+    location.reload();
+
+  } catch (error) {
+    alert("Invalid memory backup file.");
+  } finally {
+    input.value = "";
+  }
+}
+</script>
+<script>
+function updateNovaClock() {
+  const now = new Date();
+
+  document.getElementById("novaClock").textContent =
+    "🕒 " + now.toLocaleTimeString("en-IN");
+
+  document.getElementById("novaDate").textContent =
+    "📅 " + now.toLocaleDateString("en-IN", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+}
+
+updateNovaClock();
+setInterval(updateNovaClock, 1000);
+
+// ===== NOVA LIVE WEATHER =====
+
+async function updateNovaWeather() {
+  const weatherBox = document.getElementById("novaWeather");
+
+  if (!weatherBox) return;
+
+  try {
+    const url =
+      "https://api.open-meteo.com/v1/forecast" +
+      "?latitude=9.9252&longitude=78.1198" +
+      "&current=temperature_2m,relative_humidity_2m," +
+      "weather_code,wind_speed_10m" +
+      "&timezone=Asia%2FKolkata";
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error("Weather unavailable");
+    }
+
+    const data = await response.json();
+    const weather = data.current;
+
+    let icon = "☀️";
+    let condition = "Clear sky";
+
+    const code = weather.weather_code;
+
+    if (code === 1 || code === 2) {
+      icon = "🌤️";
+      condition = "Partly cloudy";
+    } else if (code === 3) {
+      icon = "☁️";
+      condition = "Cloudy";
+    } else if (code >= 45 && code <= 48) {
+      icon = "🌫️";
+      condition = "Foggy";
+    } else if (code >= 51 && code <= 67) {
+      icon = "🌧️";
+      condition = "Rainy";
+    } else if (code >= 80 && code <= 82) {
+      icon = "🌦️";
+      condition = "Rain showers";
+    } else if (code >= 95) {
+      icon = "⛈️";
+      condition = "Thunderstorm";
+    }
+
+    weatherBox.innerHTML = `
+      <div style="text-align:center;">
+        <div style="font-size:45px;">${icon}</div>
+
+        <h2>${weather.temperature_2m}°C</h2>
+
+        <p>${condition}</p>
+        <p>📍 Madurai</p>
+
+        <p>💧 Humidity: ${weather.relative_humidity_2m}%</p>
+
+        <p>💨 Wind: ${weather.wind_speed_10m} km/h</p>
+      </div>
+    `;
+
+  } catch (error) {
+    weatherBox.textContent = "⚠️ Weather unavailable";
+  }
+}
+
+updateNovaWeather();
+
+// Refresh weather every 15 minutes
+setInterval(updateNovaWeather, 900000);
+
+</script>
+<style>
+/* NOVA Dashboard Spacing Fix */
+
+.nova-layout {
+  align-items: start !important;
+  align-content: start !important;
+  grid-auto-rows: auto !important;
+  gap: 16px !important;
+}
+
+.nova-layout > .nova-panel {
+  height: auto !important;
+  min-height: 0 !important;
+  align-self: start !important;
+}
+
+#novaVisionPanel,
+#novaMemoryPanel {
+  height: auto !important;
+  min-height: 0 !important;
+}
+</style>
+</body>
+</html>
