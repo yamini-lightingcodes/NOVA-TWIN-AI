@@ -2479,7 +2479,7 @@ async function updateNovaWeather() {
       "https://api.open-meteo.com/v1/forecast" +
       "?latitude=9.9252&longitude=78.1198" +
       "&current=temperature_2m,relative_humidity_2m," +
-      "weather_code,wind_speed_10m" +
+      "weather_code,wind_speed_10m,is_day" +
       "&timezone=Asia%2FKolkata";
 
     const response = await fetch(url);
@@ -2491,13 +2491,14 @@ async function updateNovaWeather() {
     const data = await response.json();
     const weather = data.current;
 
-    let icon = "☀️";
-    let condition = "Clear sky";
-
+    const isDay = weather.is_day === 1;
     const code = weather.weather_code;
 
+    let icon = isDay ? "☀️" : "🌙";
+    let condition = "Clear sky";
+
     if (code === 1 || code === 2) {
-      icon = "🌤️";
+      icon = isDay ? "🌤️" : "🌙";
       condition = "Partly cloudy";
     } else if (code === 3) {
       icon = "☁️";
@@ -2509,7 +2510,7 @@ async function updateNovaWeather() {
       icon = "🌧️";
       condition = "Rainy";
     } else if (code >= 80 && code <= 82) {
-      icon = "🌦️";
+      icon = isDay ? "🌦️" : "🌧️";
       condition = "Rain showers";
     } else if (code >= 95) {
       icon = "⛈️";
