@@ -55,3 +55,10 @@ To explore the integration of AI, human-computer interaction, computer vision an
 ---
 
 Developed with creativity and continuous learning.
+## 📸 NOVA TWIN Interface
+
+### NOVA Vision
+![NOVA Vision](nova-vision.png)
+
+### NOVA Dashboard
+![NOVA Dashboard](nova-dashboard.png)
